@@ -1,0 +1,680 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#1a1c2c;--surface:#16213e;--surface2:#0f3460;--surface3:#1a1c2c;
+  --yellow:#f7d51d;--yellow-dim:rgba(247,213,29,0.15);--yellow-dark:#b8990a;
+  --red:#e74c3c;--red-dim:rgba(231,76,60,0.15);
+  --blue:#4fc3f7;--blue-dim:rgba(79,195,247,0.15);
+  --green:#69d14f;--green-dim:rgba(105,209,79,0.15);
+  --purple:#b39ddb;--purple-dim:rgba(179,157,219,0.15);
+  --pink:#f48fb1;--pink-dim:rgba(244,143,177,0.15);
+  --orange:#ffb74d;--orange-dim:rgba(255,183,77,0.15);
+  --teal:#4db6ac;--teal-dim:rgba(77,182,172,0.15);
+  --border:rgba(247,213,29,0.15);--border2:rgba(247,213,29,0.3);
+  --text:#f0f0ee;--text2:#a0a8b8;--text3:#555f78;
+  --pixel:'Press Start 2P',monospace;--body:'Nunito',sans-serif;
+  --r:10px;--r2:14px;
+}
+body{background:var(--bg);font-family:var(--body);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* pixel scanline overlay */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:999;}
+
+.app{max-width:420px;margin:0 auto;padding-bottom:74px;}
+
+/* === HEADER === */
+.header{padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);}
+.header-left{display:flex;flex-direction:column;gap:4px;}
+.app-title{font-family:var(--pixel);font-size:9px;color:var(--yellow);letter-spacing:1px;text-shadow:2px 2px 0 var(--yellow-dark);}
+.header-date{font-size:11px;color:var(--text2);}
+.poke-ball-icon{width:32px;height:32px;}
+
+/* === PAGES === */
+.page{display:none;animation:fadeIn 0.2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* === CLOCK CARD === */
+.clock-card{margin:14px 14px 12px;background:var(--surface);border:2px solid var(--border2);border-radius:var(--r2);padding:18px;position:relative;overflow:hidden;}
+.clock-card::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;border:20px solid rgba(247,213,29,0.06);}
+.clock-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.clock-lbl{font-family:var(--pixel);font-size:7px;color:var(--text2);letter-spacing:1px;}
+.status-pill{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.3);padding:4px 10px;border-radius:20px;font-size:11px;font-family:var(--pixel);font-size:7px;}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dot.idle{background:var(--text3);}
+.dot.active{background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.time-big{font-family:var(--pixel);font-size:28px;color:var(--yellow);text-shadow:3px 3px 0 var(--yellow-dark);letter-spacing:2px;margin-bottom:4px;}
+.session-timer{font-family:var(--pixel);font-size:8px;color:var(--text2);margin-bottom:18px;min-height:16px;}
+.session-timer span{color:var(--green);}
+.clock-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{border:none;cursor:pointer;font-family:var(--pixel);font-size:8px;padding:12px 8px;border-radius:var(--r);transition:all 0.1s;letter-spacing:0.5px;}
+.btn:active{transform:scale(0.96);}
+.btn-in{background:var(--yellow);color:#1a1c2c;border-bottom:3px solid var(--yellow-dark);}
+.btn-in:hover:not(:disabled){background:#ffe53b;}
+.btn-in:disabled{opacity:0.3;cursor:not-allowed;}
+.btn-out{background:var(--surface2);color:var(--text2);border:2px solid var(--border);border-bottom:4px solid rgba(0,0,0,0.3);}
+.btn-out:hover:not(:disabled){background:var(--red-dim);border-color:rgba(231,76,60,0.5);color:var(--red);}
+.btn-out:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* === ACTIVITY SELECTOR === */
+.section-lbl{font-family:var(--pixel);font-size:7px;color:var(--text2);letter-spacing:1px;padding:0 14px;margin-bottom:10px;}
+.activity-pick{padding:0 14px 14px;}
+.selected-activity{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--border2);border-radius:var(--r2);padding:12px 14px;cursor:pointer;transition:all 0.15s;}
+.selected-activity:hover{border-color:var(--yellow);}
+.act-icon-wrap{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.act-name{font-weight:700;font-size:14px;flex:1;}
+.act-type-lbl{font-size:11px;margin-top:1px;}
+.chevron{color:var(--text2);font-size:18px;}
+
+/* Activity dropdown */
+.act-dropdown{background:var(--surface);border:2px solid var(--border2);border-radius:var(--r2);margin-top:8px;overflow:hidden;display:none;}
+.act-dropdown.open{display:block;}
+.act-option{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background 0.1s;}
+.act-option:hover{background:var(--surface2);}
+.act-option:not(:last-child){border-bottom:1px solid var(--border);}
+.act-opt-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.act-opt-name{font-weight:700;font-size:13px;}
+.act-opt-type{font-size:11px;color:var(--text2);}
+
+/* Note input */
+.note-area{padding:0 14px 14px;}
+.note-input{width:100%;background:var(--surface);border:2px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--body);font-size:13px;padding:12px 14px;resize:none;outline:none;transition:border-color 0.15s;}
+.note-input:focus{border-color:var(--yellow);}
+.note-input::placeholder{color:var(--text3);}
+
+/* === STAT STRIP === */
+.stat-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 14px;}
+.stat-box{background:var(--surface);border:2px solid var(--border);border-radius:var(--r2);padding:12px 14px;}
+.stat-val{font-family:var(--pixel);font-size:16px;color:var(--yellow);margin-bottom:4px;}
+.stat-lbl{font-size:11px;color:var(--text2);}
+
+/* === LOG LIST === */
+.log-list{padding:0 14px;display:flex;flex-direction:column;gap:8px;}
+.log-empty{text-align:center;padding:28px 0;color:var(--text3);font-family:var(--pixel);font-size:7px;line-height:2;}
+.log-item{background:var(--surface);border:2px solid var(--border);border-radius:var(--r2);padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.log-item-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.log-item-body{flex:1;min-width:0;}
+.log-item-name{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-item-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.log-item-hrs{font-family:var(--pixel);font-size:10px;color:var(--yellow);flex-shrink:0;}
+
+/* === EXPORT === */
+.export-bar{padding:10px 14px 0;}
+.btn-export{width:100%;background:var(--surface2);border:2px solid var(--border2);border-bottom:4px solid rgba(0,0,0,0.3);color:var(--yellow);border-radius:var(--r);padding:13px;font-family:var(--pixel);font-size:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.1s;letter-spacing:0.5px;}
+.btn-export:hover{background:var(--yellow-dim);}
+.btn-export:active{transform:scale(0.98);}
+.btn-export i{font-size:16px;}
+
+/* === HISTORY PAGE === */
+.week-ctrl{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px;}
+.week-nav{display:flex;align-items:center;gap:10px;}
+.wbtn{background:var(--surface);border:2px solid var(--border);color:var(--yellow);width:30px;height:30px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.week-lbl{font-family:var(--pixel);font-size:7px;color:var(--text2);}
+.week-total-lbl{font-family:var(--pixel);font-size:8px;color:var(--yellow);}
+.bars-wrap{padding:0 14px 14px;display:flex;align-items:flex-end;gap:6px;height:90px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height 0.4s cubic-bezier(0.34,1.56,0.64,1);min-height:3px;background:var(--surface2);}
+.bar.has{background:var(--purple);opacity:0.8;}
+.bar.tod{background:var(--yellow);}
+.bar-dlbl{font-family:var(--pixel);font-size:6px;color:var(--text3);}
+.bar-dlbl.tod{color:var(--yellow);}
+.hist-list{padding:0 14px;display:flex;flex-direction:column;gap:8px;}
+.hist-item{background:var(--surface);border:2px solid var(--border);border-radius:var(--r2);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;}
+.hist-date{font-weight:700;font-size:13px;}
+.hist-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.hist-hrs{font-family:var(--pixel);font-size:11px;color:var(--yellow);text-align:right;}
+.hist-type{font-size:11px;color:var(--text2);margin-top:2px;text-align:right;}
+
+/* === ACTIVITIES PAGE === */
+.act-page-list{padding:0 14px;display:flex;flex-direction:column;gap:8px;}
+.act-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--r2);padding:14px;cursor:pointer;transition:border-color 0.15s;}
+.act-card:hover{border-color:var(--yellow);}
+.act-card-top{display:flex;align-items:center;gap:12px;}
+.act-card-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.act-card-info{flex:1;}
+.act-card-name{font-weight:800;font-size:15px;}
+.act-card-type{font-size:12px;margin-top:2px;}
+.act-card-stats{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.act-stat{display:flex;flex-direction:column;gap:2px;}
+.act-stat-val{font-family:var(--pixel);font-size:9px;color:var(--yellow);}
+.act-stat-lbl{font-size:10px;color:var(--text2);}
+.act-delete{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:4px;}
+.act-delete:hover{color:var(--red);}
+
+/* Add activity btn */
+.fab{position:fixed;bottom:82px;right:calc(50% - 196px);width:48px;height:48px;background:var(--yellow);border:none;border-radius:50%;border-bottom:4px solid var(--yellow-dark);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;color:#1a1c2c;transition:all 0.1s;z-index:10;}
+.fab:active{transform:scale(0.94);}
+.fab-hidden{display:none !important;}
+
+/* === MODAL === */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s;}
+.modal-overlay.hidden{display:none;}
+.modal{background:var(--bg);border:2px solid var(--border2);border-radius:16px 16px 0 0;padding:20px 16px 32px;width:100%;max-width:420px;animation:slideUp 0.25s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-family:var(--pixel);font-size:9px;color:var(--yellow);margin-bottom:18px;text-align:center;letter-spacing:1px;}
+.modal-field{margin-bottom:14px;}
+.modal-lbl{font-family:var(--pixel);font-size:7px;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:0.5px;}
+.modal-input{width:100%;background:var(--surface);border:2px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--body);font-size:14px;padding:10px 12px;outline:none;transition:border-color 0.15s;}
+.modal-input:focus{border-color:var(--yellow);}
+.emoji-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.emoji-opt{background:var(--surface);border:2px solid var(--border);border-radius:8px;font-size:20px;padding:8px;cursor:pointer;text-align:center;transition:all 0.1s;}
+.emoji-opt:hover,.emoji-opt.sel{border-color:var(--yellow);background:var(--yellow-dim);}
+.color-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;}
+.color-opt{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all 0.1s;}
+.color-opt.sel{border-color:white;transform:scale(1.1);}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.type-opt{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:12px;font-weight:600;text-align:center;transition:all 0.1s;}
+.type-opt:hover,.type-opt.sel{border-color:var(--yellow);background:var(--yellow-dim);color:var(--yellow);}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
+.mbtn{border:none;cursor:pointer;font-family:var(--pixel);font-size:7px;padding:12px;border-radius:var(--r);}
+.mbtn-cancel{background:var(--surface);border:2px solid var(--border);color:var(--text2);}
+.mbtn-save{background:var(--yellow);color:#1a1c2c;border-bottom:3px solid var(--yellow-dark);}
+
+/* Detail modal */
+.detail-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.detail-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.detail-name{font-weight:800;font-size:18px;}
+.detail-type{font-size:12px;color:var(--text2);margin-top:2px;}
+.detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.dstat{background:var(--surface2);border-radius:var(--r);padding:12px;}
+.dstat-val{font-family:var(--pixel);font-size:14px;color:var(--yellow);}
+.dstat-lbl{font-size:11px;color:var(--text2);margin-top:4px;}
+.detail-log-list{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+.detail-log-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;}
+.dli-date{font-size:12px;font-weight:600;}
+.dli-time{font-size:11px;color:var(--text2);}
+.dli-hrs{font-family:var(--pixel);font-size:9px;color:var(--yellow);}
+
+/* === TAB BAR === */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--surface);border-top:2px solid var(--border2);display:flex;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 14px;cursor:pointer;color:var(--text3);font-family:var(--pixel);font-size:6px;letter-spacing:0.5px;transition:color 0.15s;}
+.tab i{font-size:20px;}
+.tab.active{color:var(--yellow);}
+
+/* === TOAST === */
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--surface2);border:2px solid var(--border2);color:var(--yellow);padding:8px 16px;border-radius:20px;font-family:var(--pixel);font-size:7px;opacity:0;pointer-events:none;transition:all 0.2s;z-index:200;white-space:nowrap;letter-spacing:0.5px;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Pokéball SVG inline */
+.pkball{display:inline-block;width:28px;height:28px;}
+</style>
+
+<div class="app">
+
+<!-- ===== PAGE: TODAY ===== -->
+<div class="page active" id="page-today">
+  <div class="header">
+    <div class="header-left">
+      <div class="app-title">ACTIV.LOG</div>
+      <div class="header-date" id="hdr-date">—</div>
+    </div>
+    <svg class="pkball" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="#e74c3c" stroke="#f7d51d" stroke-width="2"/>
+      <path d="M2 20 Q2 2 20 2 Q38 2 38 20Z" fill="#e74c3c"/>
+      <path d="M2 20 Q2 38 20 38 Q38 38 38 20Z" fill="#1a1c2c"/>
+      <rect x="2" y="19" width="36" height="3" fill="#f7d51d"/>
+      <circle cx="20" cy="20" r="5" fill="#f7d51d" stroke="#1a1c2c" stroke-width="1.5"/>
+      <circle cx="20" cy="20" r="2.5" fill="#1a1c2c"/>
+    </svg>
+  </div>
+
+  <!-- Clock card -->
+  <div class="clock-card">
+    <div class="clock-top">
+      <span class="clock-lbl">TIME TRACKER</span>
+      <span class="status-pill">
+        <span class="dot idle" id="sdot"></span>
+        <span id="stxt" style="color:var(--text2)">IDLE</span>
+      </span>
+    </div>
+    <div class="time-big" id="live-clock">--:--</div>
+    <div class="session-timer" id="sess-timer">tap clock in to start</div>
+    <div class="clock-btns">
+      <button class="btn btn-in" id="btn-in" onclick="clockIn()">▶ CLOCK IN</button>
+      <button class="btn btn-out" id="btn-out" disabled onclick="clockOut()">■ CLOCK OUT</button>
+    </div>
+  </div>
+
+  <!-- Activity selector -->
+  <div class="section-lbl">ACTIVITY</div>
+  <div class="activity-pick">
+    <div class="selected-activity" id="sel-act-btn" onclick="toggleActDropdown()">
+      <div class="act-icon-wrap" id="sel-icon" style="background:var(--yellow-dim)">⚡</div>
+      <div style="flex:1">
+        <div class="act-name" id="sel-name">Select activity...</div>
+        <div class="act-type-lbl" id="sel-type" style="color:var(--text2)">tap to choose</div>
+      </div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="act-dropdown" id="act-dropdown"></div>
+  </div>
+
+  <!-- Note -->
+  <div class="note-area">
+    <textarea class="note-input" id="log-note" rows="2" maxlength="150" placeholder="Quick note about this session... (optional)"></textarea>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-strip">
+    <div class="stat-box"><div class="stat-val" id="stat-hrs">0.0h</div><div class="stat-lbl">today's hours</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-entries">0</div><div class="stat-lbl">sessions</div></div>
+  </div>
+
+  <div class="section-lbl">TODAY'S LOG</div>
+  <div class="log-list" id="log-list">
+    <div class="log-empty">NO ENTRIES YET<br>CLOCK IN TO START!</div>
+  </div>
+  <div class="export-bar">
+    <button class="btn-export" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i>EXPORT AS CSV</button>
+  </div>
+</div>
+
+<!-- ===== PAGE: ACTIVITIES ===== -->
+<div class="page" id="page-activities">
+  <div class="header">
+    <div class="header-left">
+      <div class="app-title">ACTIVITIES</div>
+      <div class="header-date" id="act-sub">manage your activity types</div>
+    </div>
+  </div>
+  <div class="act-page-list" id="act-page-list"></div>
+  <div style="height:14px"></div>
+</div>
+
+<!-- ===== PAGE: HISTORY ===== -->
+<div class="page" id="page-history">
+  <div class="header">
+    <div class="header-left">
+      <div class="app-title">HISTORY</div>
+      <div class="header-date" id="hist-date">your records</div>
+    </div>
+  </div>
+  <div class="week-ctrl">
+    <div class="week-nav">
+      <button class="wbtn" onclick="prevWeek()"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <span class="week-lbl" id="week-range">—</span>
+      <button class="wbtn" onclick="nextWeek()"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    </div>
+    <div class="week-total-lbl" id="wtotal">0.0h</div>
+  </div>
+  <div class="bars-wrap" id="bars"></div>
+  <div class="section-lbl">ALL SESSIONS</div>
+  <div class="hist-list" id="hist-list"></div>
+  <div class="export-bar">
+    <button class="btn-export" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i>EXPORT AS CSV</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openAddModal()" aria-label="Add activity type"><i class="ti ti-plus" aria-hidden="true"></i></button>
+
+<!-- Tab bar -->
+<div class="tabbar">
+  <div class="tab active" id="tab-today" onclick="goTab('today')"><i class="ti ti-clock" aria-hidden="true"></i>TODAY</div>
+  <div class="tab" id="tab-activities" onclick="goTab('activities')"><i class="ti ti-list" aria-hidden="true"></i>ACTIVITIES</div>
+  <div class="tab" id="tab-history" onclick="goTab('history')"><i class="ti ti-calendar-stats" aria-hidden="true"></i>HISTORY</div>
+</div>
+
+<!-- Modal: Add/Edit activity -->
+<div class="modal-overlay hidden" id="modal-add">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">NEW ACTIVITY</div>
+    <div class="modal-field">
+      <label class="modal-lbl">NAME</label>
+      <input class="modal-input" id="m-name" type="text" placeholder="e.g. OJT, Volunteering..." maxlength="30">
+    </div>
+    <div class="modal-field">
+      <label class="modal-lbl">ICON</label>
+      <div class="emoji-grid" id="emoji-grid"></div>
+    </div>
+    <div class="modal-field">
+      <label class="modal-lbl">COLOR</label>
+      <div class="color-grid" id="color-grid"></div>
+    </div>
+    <div class="modal-field">
+      <label class="modal-lbl">CATEGORY</label>
+      <div class="type-grid" id="type-grid"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-add')">CANCEL</button>
+      <button class="mbtn mbtn-save" onclick="saveActivity()">SAVE ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Activity detail -->
+<div class="modal-overlay hidden" id="modal-detail">
+  <div class="modal">
+    <div class="detail-head">
+      <div class="detail-icon" id="det-icon"></div>
+      <div><div class="detail-name" id="det-name"></div><div class="detail-type" id="det-type"></div></div>
+    </div>
+    <div class="detail-stats">
+      <div class="dstat"><div class="dstat-val" id="det-total-hrs">0.0h</div><div class="dstat-lbl">total hours</div></div>
+      <div class="dstat"><div class="dstat-val" id="det-sessions">0</div><div class="dstat-lbl">sessions</div></div>
+      <div class="dstat"><div class="dstat-val" id="det-days">0</div><div class="dstat-lbl">days active</div></div>
+      <div class="dstat"><div class="dstat-val" id="det-avg">0.0h</div><div class="dstat-lbl">avg/session</div></div>
+    </div>
+    <div class="section-lbl" style="padding:0;margin-bottom:8px">RECENT SESSIONS</div>
+    <div class="detail-log-list" id="det-logs"></div>
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-detail')">CLOSE</button>
+      <button class="mbtn" style="background:var(--red-dim);border:2px solid rgba(231,76,60,0.4);color:var(--red);font-family:var(--pixel);font-size:7px;" onclick="deleteActivityFromDetail()">DELETE</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EMOJIS=['⚡','📚','💼','🏥','🌱','🎨','🏋️','💻','🎤','🔬','📝','🤝','🎓','🍳','🌍','🎮','📸','🔧','🏃','✏️','🎯','💡','🦺','🌟'];
+const COLORS=['#f7d51d','#e74c3c','#4fc3f7','#69d14f','#b39ddb','#f48fb1','#ffb74d','#4db6ac','#ff8a65','#90caf9','#a5d6a7','#ce93d8'];
+const CATS=['Work','School','Volunteer','Health','Creative','Personal','Sports','Other'];
+
+let state={
+  activities:[],
+  logs:[],
+  selectedActId:null,
+  clockedIn:false,
+  clockInTime:null,
+  weekOffset:0,
+  editingActId:null,
+  detailActId:null,
+  mEmoji:'⚡',mColor:'#f7d51d',mCat:'Work'
+};
+
+function save(){localStorage.setItem('al_state',JSON.stringify(state));}
+function load(){try{const s=JSON.parse(localStorage.getItem('al_state'));if(s){state=s;state.clockedIn=false;state.clockInTime=null;}}catch{}}
+
+function fmtTime(d){return new Date(d).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',hour12:true});}
+function fmtDate(d){return new Date(d).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'});}
+function fmtKey(d){return new Date(d).toISOString().split('T')[0];}
+function elapsed(a,b){return Math.round((b-a)/36000)/100;}
+function getAct(id){return state.activities.find(a=>a.id===id);}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+function clockIn(){
+  if(!state.selectedActId){showToast('select an activity first!');return;}
+  state.clockedIn=true;state.clockInTime=Date.now();
+  document.getElementById('btn-in').disabled=true;
+  document.getElementById('btn-out').disabled=false;
+  const dot=document.getElementById('sdot');dot.classList.remove('idle');dot.classList.add('active');
+  document.getElementById('stxt').textContent='ACTIVE';
+  document.getElementById('stxt').style.color='var(--green)';
+  showToast('clocked in at '+fmtTime(Date.now()));
+  save();
+}
+
+function clockOut(){
+  if(!state.clockedIn)return;
+  const now=Date.now();
+  const hrs=elapsed(state.clockInTime,now);
+  const note=document.getElementById('log-note').value.trim();
+  const log={id:Date.now(),actId:state.selectedActId,date:fmtKey(now),dateLabel:fmtDate(now),timeIn:fmtTime(state.clockInTime),timeOut:fmtTime(now),hours:hrs,note};
+  state.logs.unshift(log);
+  state.clockedIn=false;state.clockInTime=null;
+  document.getElementById('btn-in').disabled=false;
+  document.getElementById('btn-out').disabled=true;
+  const dot=document.getElementById('sdot');dot.classList.remove('active');dot.classList.add('idle');
+  document.getElementById('stxt').textContent='IDLE';
+  document.getElementById('stxt').style.color='var(--text2)';
+  document.getElementById('sess-timer').textContent='tap clock in to start';
+  document.getElementById('log-note').value='';
+  save();renderTodayLogs();showToast('logged '+hrs+'h — nice work!');
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('live-clock').textContent=now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',hour12:false});
+  if(state.clockedIn&&state.clockInTime){
+    const diff=Date.now()-state.clockInTime;
+    const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+    document.getElementById('sess-timer').innerHTML=`session: <span>${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span>`;
+  }
+}
+
+function renderActivityDropdown(){
+  const dd=document.getElementById('act-dropdown');
+  if(!state.activities.length){dd.innerHTML='<div style="padding:14px;text-align:center;font-family:var(--pixel);font-size:7px;color:var(--text2)">NO ACTIVITIES YET<br>GO TO ACTIVITIES TAB</div>';return;}
+  dd.innerHTML=state.activities.map(a=>`
+    <div class="act-option" onclick="selectActivity('${a.id}')">
+      <div class="act-opt-icon" style="background:${a.color}22">${a.emoji}</div>
+      <div><div class="act-opt-name">${a.name}</div><div class="act-opt-type">${a.category}</div></div>
+    </div>`).join('');
+}
+
+function toggleActDropdown(){
+  renderActivityDropdown();
+  const dd=document.getElementById('act-dropdown');
+  dd.classList.toggle('open');
+}
+
+function selectActivity(id){
+  state.selectedActId=id;
+  const a=getAct(id);
+  document.getElementById('sel-icon').textContent=a.emoji;
+  document.getElementById('sel-icon').style.background=a.color+'22';
+  document.getElementById('sel-name').textContent=a.name;
+  document.getElementById('sel-name').style.color=a.color;
+  document.getElementById('sel-type').textContent=a.category;
+  document.getElementById('sel-type').style.color=a.color+'cc';
+  document.getElementById('act-dropdown').classList.remove('open');
+  save();
+}
+
+function renderTodayLogs(){
+  const today=fmtKey(new Date());
+  const logs=state.logs.filter(l=>l.date===today);
+  const total=logs.reduce((s,l)=>s+l.hours,0);
+  document.getElementById('stat-hrs').textContent=total.toFixed(1)+'h';
+  document.getElementById('stat-entries').textContent=logs.length;
+  const list=document.getElementById('log-list');
+  if(!logs.length){list.innerHTML='<div class="log-empty">NO ENTRIES YET<br>CLOCK IN TO START!</div>';return;}
+  list.innerHTML=logs.map(l=>{
+    const a=getAct(l.actId)||{emoji:'?',name:'Unknown',color:'#888',category:''};
+    return `<div class="log-item">
+      <div class="log-item-icon" style="background:${a.color}22">${a.emoji}</div>
+      <div class="log-item-body">
+        <div class="log-item-name" style="color:${a.color}">${a.name}</div>
+        <div class="log-item-meta">${l.timeIn} – ${l.timeOut}${l.note?' · '+l.note:''}</div>
+      </div>
+      <div class="log-item-hrs">${l.hours.toFixed(1)}h</div>
+    </div>`;
+  }).join('');
+}
+
+function renderActivitiesPage(){
+  const list=document.getElementById('act-page-list');
+  if(!state.activities.length){
+    list.innerHTML='<div class="log-empty" style="padding:40px 0">NO ACTIVITIES YET<br><br>TAP + TO ADD ONE!</div>';return;
+  }
+  list.innerHTML=state.activities.map(a=>{
+    const logs=state.logs.filter(l=>l.actId===a.id);
+    const total=logs.reduce((s,l)=>s+l.hours,0);
+    const days=new Set(logs.map(l=>l.date)).size;
+    return `<div class="act-card" onclick="openDetail('${a.id}')">
+      <div class="act-card-top">
+        <div class="act-card-icon" style="background:${a.color}22">${a.emoji}</div>
+        <div class="act-card-info">
+          <div class="act-card-name" style="color:${a.color}">${a.name}</div>
+          <div class="act-card-type" style="color:${a.color}99">${a.category}</div>
+        </div>
+        <button class="act-delete" onclick="event.stopPropagation();deleteActivity('${a.id}')" aria-label="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+      <div class="act-card-stats">
+        <div class="act-stat"><div class="act-stat-val">${total.toFixed(1)}h</div><div class="act-stat-lbl">total hrs</div></div>
+        <div class="act-stat"><div class="act-stat-val">${logs.length}</div><div class="act-stat-lbl">sessions</div></div>
+        <div class="act-stat"><div class="act-stat-val">${days}</div><div class="act-stat-lbl">days</div></div>
+        <div class="act-stat"><div class="act-stat-val">${logs.length?((total/logs.length).toFixed(1))+'h':'—'}</div><div class="act-stat-lbl">avg/session</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistory(){
+  const now=new Date();
+  const mon=new Date(now);
+  const dow=mon.getDay()||7;
+  mon.setDate(mon.getDate()-dow+1+state.weekOffset*7);mon.setHours(0,0,0,0);
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);return d;});
+  const fmt=d=>d.toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+  document.getElementById('week-range').textContent=`${fmt(days[0])} – ${fmt(days[6])}`;
+  const todayKey=fmtKey(now);
+  const dayTotals=days.map(d=>{
+    const k=fmtKey(d);
+    const t=state.logs.filter(l=>l.date===k).reduce((s,l)=>s+l.hours,0);
+    return{d,k,t};
+  });
+  const maxH=Math.max(...dayTotals.map(x=>x.t),0.5);
+  const wTotal=dayTotals.reduce((s,x)=>s+x.t,0);
+  document.getElementById('wtotal').textContent='TOTAL: '+wTotal.toFixed(1)+'h';
+  const dnames=['M','T','W','T','F','S','S'];
+  document.getElementById('bars').innerHTML=dayTotals.map((x,i)=>{
+    const pct=Math.max((x.t/maxH)*70,x.t>0?4:3);
+    const isT=x.k===todayKey;
+    return `<div class="bar-col">
+      <div class="bar${isT?' tod':x.t>0?' has':''}" style="height:${pct.toFixed(0)}px"></div>
+      <div class="bar-dlbl${isT?' tod':''}">${dnames[i]}</div>
+    </div>`;
+  }).join('');
+  const grouped={};
+  state.logs.forEach(l=>{if(!grouped[l.date])grouped[l.date]={label:l.dateLabel,logs:[]};grouped[l.date].logs.push(l);});
+  const hl=document.getElementById('hist-list');
+  if(!state.logs.length){hl.innerHTML='<div class="log-empty">NO RECORDS YET</div>';return;}
+  hl.innerHTML=Object.entries(grouped).slice(0,30).map(([date,g])=>{
+    const total=g.logs.reduce((s,l)=>s+l.hours,0);
+    const acts=[...new Set(g.logs.map(l=>(getAct(l.actId)||{name:'?'}).name))].join(', ');
+    return `<div class="hist-item">
+      <div><div class="hist-date">${g.label}</div><div class="hist-sub">${g.logs.length} session${g.logs.length>1?'s':''}</div></div>
+      <div><div class="hist-hrs">${total.toFixed(1)}h</div><div class="hist-type">${acts}</div></div>
+    </div>`;
+  }).join('');
+}
+
+/* === ADD MODAL === */
+function openAddModal(editId=null){
+  state.editingActId=editId;
+  const a=editId?getAct(editId):null;
+  state.mEmoji=a?a.emoji:'⚡';
+  state.mColor=a?a.color:'#f7d51d';
+  state.mCat=a?a.category:'Work';
+  document.getElementById('m-name').value=a?a.name:'';
+  document.getElementById('modal-title').textContent=editId?'EDIT ACTIVITY':'NEW ACTIVITY';
+  // emoji grid
+  document.getElementById('emoji-grid').innerHTML=EMOJIS.map(e=>`<div class="emoji-opt${e===state.mEmoji?' sel':''}" onclick="pickEmoji('${e}')">${e}</div>`).join('');
+  // color grid
+  document.getElementById('color-grid').innerHTML=COLORS.map(c=>`<div class="color-opt${c===state.mColor?' sel':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`).join('');
+  // type grid
+  document.getElementById('type-grid').innerHTML=CATS.map(c=>`<div class="type-opt${c===state.mCat?' sel':''}" onclick="pickCat('${c}')">${c}</div>`).join('');
+  document.getElementById('modal-add').classList.remove('hidden');
+}
+
+function pickEmoji(e){state.mEmoji=e;document.querySelectorAll('.emoji-opt').forEach(el=>{el.classList.toggle('sel',el.textContent===e);});}
+function pickColor(c){state.mColor=c;document.querySelectorAll('.color-opt').forEach(el=>{el.classList.toggle('sel',el.style.background===c||el.style.background===hexToRgb(c));});}
+function pickCat(c){state.mCat=c;document.querySelectorAll('.type-opt').forEach(el=>{el.classList.toggle('sel',el.textContent===c);});}
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgb(${r}, ${g}, ${b})`;}
+
+function saveActivity(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){showToast('enter a name!');return;}
+  if(state.editingActId){
+    const a=getAct(state.editingActId);
+    a.name=name;a.emoji=state.mEmoji;a.color=state.mColor;a.category=state.mCat;
+  } else {
+    state.activities.push({id:'act_'+Date.now(),name,emoji:state.mEmoji,color:state.mColor,category:state.mCat});
+  }
+  save();closeModal('modal-add');renderActivitiesPage();showToast(state.editingActId?'updated!':'activity added!');
+}
+
+function deleteActivity(id){
+  state.activities=state.activities.filter(a=>a.id!==id);
+  if(state.selectedActId===id)state.selectedActId=null;
+  save();renderActivitiesPage();showToast('activity deleted');
+}
+
+/* === DETAIL MODAL === */
+function openDetail(id){
+  state.detailActId=id;
+  const a=getAct(id);if(!a)return;
+  const logs=state.logs.filter(l=>l.actId===id);
+  const total=logs.reduce((s,l)=>s+l.hours,0);
+  const days=new Set(logs.map(l=>l.date)).size;
+  const avg=logs.length?total/logs.length:0;
+  document.getElementById('det-icon').textContent=a.emoji;
+  document.getElementById('det-icon').style.background=a.color+'22';
+  document.getElementById('det-name').textContent=a.name;
+  document.getElementById('det-name').style.color=a.color;
+  document.getElementById('det-type').textContent=a.category;
+  document.getElementById('det-total-hrs').textContent=total.toFixed(1)+'h';
+  document.getElementById('det-sessions').textContent=logs.length;
+  document.getElementById('det-days').textContent=days;
+  document.getElementById('det-avg').textContent=avg.toFixed(1)+'h';
+  const dl=document.getElementById('det-logs');
+  if(!logs.length){dl.innerHTML='<div style="text-align:center;padding:16px;color:var(--text3);font-family:var(--pixel);font-size:7px">NO SESSIONS YET</div>';
+  } else {
+    dl.innerHTML=logs.slice(0,15).map(l=>`<div class="detail-log-item">
+      <div><div class="dli-date">${l.dateLabel}</div><div class="dli-time">${l.timeIn} – ${l.timeOut}${l.note?' · '+l.note:''}</div></div>
+      <div class="dli-hrs">${l.hours.toFixed(1)}h</div>
+    </div>`).join('');
+  }
+  document.getElementById('modal-detail').classList.remove('hidden');
+}
+
+function deleteActivityFromDetail(){
+  deleteActivity(state.detailActId);
+  closeModal('modal-detail');
+}
+
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+/* === TABS === */
+function goTab(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('fab').classList.toggle('fab-hidden',tab!=='activities');
+  if(tab==='activities')renderActivitiesPage();
+  if(tab==='history')renderHistory();
+}
+
+function prevWeek(){state.weekOffset--;renderHistory();}
+function nextWeek(){state.weekOffset=Math.min(state.weekOffset+1,0);renderHistory();}
+
+function exportCSV(){
+  if(!state.logs.length){showToast('no records to export!');return;}
+  const rows=[['Date','Day','Time In','Time Out','Hours','Activity','Category','Notes']];
+  state.logs.forEach(l=>{
+    const a=getAct(l.actId)||{name:'Unknown',category:''};
+    const dayName=new Date(l.date+'T00:00:00').toLocaleDateString('en-PH',{weekday:'long'});
+    rows.push([l.date,dayName,l.timeIn,l.timeOut,l.hours.toFixed(2),a.name,a.category,'"'+(l.note||'').replace(/"/g,'""')+'"']);
+  });
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download='activity_log.csv';link.click();
+  URL.revokeObjectURL(url);
+  showToast('exported '+state.logs.length+' records!');
+}
+
+// close dropdown on outside click
+document.addEventListener('click',e=>{
+  const dd=document.getElementById('act-dropdown');
+  const btn=document.getElementById('sel-act-btn');
+  if(!dd.contains(e.target)&&!btn.contains(e.target))dd.classList.remove('open');
+});
+
+// Init
+load();
+document.getElementById('hdr-date').textContent=fmtDate(new Date());
+setInterval(updateClock,1000);updateClock();
+renderTodayLogs();
+if(state.selectedActId&&getAct(state.selectedActId))selectActivity(state.selectedActId);
+</script>
