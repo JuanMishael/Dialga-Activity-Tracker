@@ -8,7 +8,28 @@ Named after the Pokémon that controls time.
 
 ## Screenshots
 
-> Add screenshots here once the app is stable.
+<table>
+  <tr>
+    <td align="center"><b>Today</b></td>
+    <td align="center"><b>Activities</b></td>
+    <td align="center"><b>New Activity</b></td>
+  </tr>
+  <tr>
+    <td><img src="public/screenshot/1000108251.jpg" width="220"/></td>
+    <td><img src="public/screenshot/1000108239.jpg" width="220"/></td>
+    <td><img src="public/screenshot/1000108252.jpg" width="220"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Activity Detail</b></td>
+    <td align="center"><b>Add Session</b></td>
+    <td align="center"><b>History</b></td>
+  </tr>
+  <tr>
+    <td><img src="public/screenshot/1000108240.jpg" width="220"/></td>
+    <td><img src="public/screenshot/1000108223.jpg" width="220"/></td>
+    <td><img src="public/screenshot/1000108253.jpg" width="220"/></td>
+  </tr>
+</table>
 
 ---
 
@@ -73,14 +94,6 @@ docs/
 ├── architecture.md # Tech stack, data model, state flow
 └── building.md     # Dev setup, build commands, gotchas
 ```
-
----
-
-## EAS Project
-
-- **Owner:** johncalimoso
-- **Project ID:** `a678b623-1515-48c0-8d83-23e565db63ad`
-- **Dashboard:** https://expo.dev/accounts/johncalimoso/projects/Dialga
 
 ---
 
